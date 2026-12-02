@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="과학실·복도·통학로·체육관·컴퓨터실·안전 관제실을 조사하고 퀴즈와 암호를 풀어 탈출하는 중학생용 학교 안전교육 방탈출 게임">
+<title>세이프 코드 : 잠긴 학교를 탈출하라 (중학생 편)</title>
+<style>
+:root{
+  --ink:#0b1020; --deep:#101733; --panel:#151d3d; --panel2:#1b2550; --line:rgba(255,255,255,.12);
+  --text:#eef1fb; --muted:#9aa6c8; --amber:#ffb547; --mint:#5fe3b9; --coral:#ff6b6b; --sky:#6fb6ff; --violet:#a58bff;
+  --accent:var(--amber);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 700px at 80% -10%,#1c2a63 0%,transparent 60%),var(--ink);color:var(--text);
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+#app{min-height:100%;display:flex;flex-direction:column}
+.kicker{font-size:12px;letter-spacing:.22em;font-weight:800;color:var(--accent);text-transform:uppercase}
+
+/* ---------- 인트로 ---------- */
+.intro{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center;
+  max-width:1240px;width:100%;margin:0 auto;padding:28px 28px 20px}
+.intro h1{font-size:clamp(40px,6.4vw,84px);line-height:1.02;letter-spacing:-.03em;font-weight:900;margin:14px 0 18px}
+.intro h1 em{font-style:normal;color:var(--amber);display:block}
+.intro .lead{color:#c9d2ee;font-size:clamp(15px,1.5vw,18px);max-width:34em}
+.alarm{display:inline-flex;align-items:center;gap:8px}
+.alarm i{width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 0 rgba(255,107,107,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,107,107,0)}100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}}
+.agent-pick{margin-top:24px}
+.agent-pick b{font-size:13px;color:var(--muted);font-weight:700}
+.agent-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.agent{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:14px}
+.agent span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:18px}
+.agent[aria-checked="true"]{border-color:var(--amber);background:rgba(255,181,71,.14)}
+.intro-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:14px;font-weight:800;
+  background:var(--amber);color:#2a1a00;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(1px)}
+.btn.big{font-size:18px;padding:16px 30px;min-height:58px}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line)}
+.btn.mint{background:var(--mint);color:#04261c}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.facts{display:flex;gap:18px;color:var(--muted);font-size:13px}
+.facts b{color:var(--text);font-size:20px;margin-right:4px}
+.best{margin-top:14px;font-size:13px;color:var(--muted)} .best b{color:var(--mint)}
+.intro-art{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);aspect-ratio:4/3.3;background:#0d1330}
+.intro-art svg{width:100%;height:100%;display:block}
+.agent-msg{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;
+  background:rgba(11,16,32,.82);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:14px}
+.agent-msg span{font-size:28px} .agent-msg b{display:block;font-size:12px;color:var(--amber)}
+.intro-foot{max-width:1240px;width:100%;margin:0 auto;padding:10px 28px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.intro-top{max-width:1240px;width:100%;margin:0 auto;padding:18px 28px 0;display:flex;justify-content:flex-end;gap:8px}
+.chip-btn{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:13px;font-weight:700;min-height:40px}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--line);background:rgba(11,16,32,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .ava{width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:20px;flex:none}
+.brand small{display:block;font-size:10px;letter-spacing:.2em;color:var(--amber);font-weight:800}
+.brand strong{font-size:14px;white-space:nowrap}
+.steps{display:flex;align-items:center;gap:6px;margin:0 auto;flex-wrap:nowrap}
+.step{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.step i{font-style:normal;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px}
+.step.on{color:var(--text)} .step.on i{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 4px rgba(255,181,71,.14)}
+.step.done i{background:var(--mint);border-color:var(--mint);color:#04261c}
+.step+.step::before{content:"";width:14px;height:1.5px;background:var(--line)}
+.stats{display:flex;align-items:center;gap:8px}
+.stat{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat i{font-style:normal;color:var(--mint);margin-right:6px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:800}
+
+/* ---------- 미션 ---------- */
+.mission{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;min-height:0}
+.scene-col{padding:20px 24px 16px;min-width:0}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.scene-head h2{font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em;margin-top:4px}
+.scene-head p{color:var(--muted);font-size:14px} .scene-head p b{color:var(--accent)}
+.stage{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#0a0f24;aspect-ratio:16/9;cursor:crosshair;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(111,182,255,.07) 50%,transparent 100%);height:22%;animation:scan 5s linear infinite}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(480%)}}
+.spot{position:absolute;border-radius:14px;border:2px solid transparent;display:grid;place-items:center;padding:0}
+.spot.found{border-color:var(--mint);background:rgba(95,227,185,.14);cursor:default}
+.spot.found b{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);white-space:nowrap;background:var(--mint);color:#04261c;font-size:11.5px;padding:2px 8px;border-radius:999px;z-index:2}
+.spot.found.low b{bottom:auto;top:-2px;transform:translate(-50%,-100%)}
+.spot.found span{width:30px;height:30px;border-radius:50%;background:var(--mint);color:#04261c;font-weight:900;display:grid;place-items:center}
+.spot.hint{border-color:var(--amber);box-shadow:0 0 0 6px rgba(255,181,71,.25);animation:blink .7s ease-in-out infinite alternate}
+@keyframes blink{to{box-shadow:0 0 0 14px rgba(255,181,71,.05)}}
+.miss{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;animation:miss .6s ease-out forwards}
+@keyframes miss{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.kit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.kit em{font-style:normal;letter-spacing:.2em;font-weight:800;margin-right:4px}
+.kit span{padding:5px 10px;border-radius:999px;border:1px dashed var(--line)}
+.kit span.got{border-style:solid;border-color:var(--mint);color:var(--mint);font-weight:700}
+.kit button{margin-left:auto;color:var(--muted);text-decoration:underline;font-size:12px;min-height:32px}
+
+.panel{border-left:1px solid var(--line);background:rgba(16,23,51,.75);padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13.5px}
+.tip span{font-size:24px;flex:none} .tip b{display:block;color:var(--accent);font-size:12px}
+.count{display:flex;justify-content:space-between;align-items:flex-end}
+.count small{color:var(--muted);font-size:12px;letter-spacing:.14em;font-weight:800;display:block}
+.count strong{font-size:40px;line-height:1;font-weight:900} .count strong em{font-style:normal;font-size:16px;color:var(--muted);font-weight:700}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;flex:1;margin:0 0 8px 16px}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .3s}
+.found-list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);color:var(--muted);font-size:13px}
+.item>span{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none;font-size:17px}
+.item b{display:block;color:var(--muted);font-size:14px}
+.item.on{border-style:solid;border-color:rgba(95,227,185,.4);background:rgba(95,227,185,.07);color:#cfe9e0}
+.item.on b{color:var(--text)}
+.item .q{display:block;margin-top:4px;color:var(--amber);font-weight:700}
+.hint-btn{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;min-height:50px}
+.hint-btn b{font-size:12px;color:var(--amber)}
+.status{padding:14px;border-radius:14px;background:rgba(95,227,185,.12);border:1px solid rgba(95,227,185,.4);font-size:14px;font-weight:700}
+
+/* ---------- 암호 ---------- */
+.code-box{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.code-box label{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.1em}
+.memo{font-size:13px;margin:6px 0 10px;color:#ffe2ad;background:rgba(255,181,71,.1);border-left:3px solid var(--amber);padding:8px 10px;border-radius:0 8px 8px 0}
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line);background:#0a0f24;color:var(--text);font:800 26px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4em;text-align:center}
+
+/* ---------- 퀴즈 ---------- */
+.quiz{flex:1;display:grid;place-items:center;padding:24px;position:relative;overflow:hidden}
+.quiz .bg{position:absolute;inset:-30px;filter:blur(18px) brightness(.45);opacity:.9}
+.quiz .bg svg{width:100%;height:100%}
+.card{position:relative;width:min(760px,100%);background:rgba(16,23,51,.94);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:800;font-size:13px}
+.qbar{height:5px;background:rgba(255,255,255,.08);border-radius:99px;margin:12px 0 22px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.card h2{font-size:clamp(19px,2.5vw,26px);line-height:1.4;letter-spacing:-.01em}
+.card .sub{color:var(--muted);font-size:14px;margin-top:8px}
+.situation{font-size:14px;color:#ffe2ad;background:rgba(255,181,71,.1);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.ox button{padding:20px;border-radius:18px;border:2px solid var(--line);background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:110px}
+.ox button b{font-size:44px;line-height:1;font-weight:900}
+.ox .o b{color:var(--sky)} .ox .x b{color:var(--coral)}
+.ox button:hover:not([disabled]){background:rgba(255,255,255,.09)}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opts button{text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);display:flex;gap:12px;align-items:flex-start;min-height:52px;font-size:15px}
+.opts button i{font-style:normal;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.opts button:hover:not([disabled]){background:rgba(255,255,255,.09)}
+.opts button.right{border-color:var(--mint);background:rgba(95,227,185,.14)}
+.opts button.wrong{border-color:var(--coral);opacity:.5;text-decoration:line-through}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;display:flex;gap:12px;font-size:14.5px}
+.fb.good{background:rgba(95,227,185,.13);border:1px solid rgba(95,227,185,.45)}
+.fb.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45)}
+.fb b{display:block}
+.seq-slots{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.seq-slots span{flex:1;min-width:92px;padding:10px;border-radius:12px;border:1.5px dashed var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+.seq-slots span.fill{border-style:solid;border-color:var(--mint);color:var(--text);background:rgba(95,227,185,.12);font-weight:700}
+.seq-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.seq-cards button{text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);display:flex;gap:10px;align-items:center;min-height:64px;font-size:14.5px}
+.seq-cards button span{font-size:24px}
+.seq-cards button.used{opacity:.3}
+.seq-cards button:hover:not([disabled]){background:rgba(255,255,255,.09)}
+.clear{text-align:center}
+.clear .badge{width:92px;height:92px;border-radius:28px;margin:0 auto 14px;display:grid;place-items:center;font-size:44px;background:linear-gradient(135deg,rgba(255,181,71,.3),rgba(95,227,185,.25));border:1px solid var(--line);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.clear ul{text-align:left;margin:16px auto 22px;padding:14px 18px 14px 34px;background:rgba(255,255,255,.05);border-radius:14px;font-size:14.5px;max-width:560px}
+.clear li+li{margin-top:6px}
+
+/* ---------- 결과 ---------- */
+.final{flex:1;max-width:1040px;width:100%;margin:0 auto;padding:36px 24px}
+.final h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.03em;line-height:1.1;margin:10px 0 14px}
+.final h1 em{font-style:normal;color:var(--mint)}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+.result-grid div{padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.result-grid small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.result-grid b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.badges div{padding:14px 8px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:center;font-size:12.5px}
+.badges span{display:block;font-size:28px} .badges small{display:block;color:var(--muted)}
+.review{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:6px 18px;background:rgba(255,255,255,.03)}
+.review summary{padding:12px 0;font-weight:800;cursor:pointer}
+.review h3{font-size:14px;color:var(--amber);margin-top:10px} .review ul{margin:6px 0 12px;padding-left:20px;font-size:14px;color:#cdd5ee}
+.final-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+/* ---------- 모달·토스트 ---------- */
+.modal{position:fixed;inset:0;background:rgba(5,8,18,.72);backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px;z-index:50}
+.modal>div{width:min(720px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
+.modal h2{font-size:22px;margin-bottom:6px} .modal h3{font-size:15px;color:var(--amber);margin:16px 0 4px}
+.modal p,.modal li{font-size:14px;color:#cdd5ee} .modal ul{margin:4px 0;padding-left:20px}
+.modal .close{float:right}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--muted)}
+.seg{display:flex;gap:6px} .seg button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);font-weight:700;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--amber);color:#2a1a00;border-color:var(--amber)}
+.cert-name{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:#0a0f24;color:var(--text);padding:0 14px;font:inherit;font-size:16px;margin:8px 0 14px}
+.cert-prev{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin-bottom:14px;background:#fff}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100% - 28px));z-index:60;pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#0d1430;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.5);animation:up .25s ease-out;font-size:14px}
+.toast.good{border-color:rgba(95,227,185,.6)} .toast.warn{border-color:rgba(255,181,71,.6)} .toast.bad{border-color:rgba(255,107,107,.6)}
+.toast b{display:block;font-size:15px}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+
+@media (min-width:981px){#toast{left:calc(50% - 170px)}}
+@media (max-width:980px){
+  .intro{grid-template-columns:1fr;padding:18px} .intro-art{order:-1;aspect-ratio:16/9}
+  .mission{grid-template-columns:1fr} .panel{border-left:0;border-top:1px solid var(--line)}
+  .hint-btn{margin-top:4px}
+  .steps .step b{display:none} .brand strong{display:none}
+  .scene-col{padding:14px}
+  .result-grid{grid-template-columns:repeat(2,1fr)} .badges{grid-template-columns:repeat(3,1fr)}
+}
+.rotate-note{display:none;font-size:12.5px;color:var(--muted);margin-top:8px}
+@media (max-width:560px) and (orientation:portrait){.rotate-note{display:block}}
+@media (max-width:560px){
+  .hud{gap:8px;padding:8px 10px;flex-wrap:wrap} .steps{order:3;width:100%;justify-content:center}
+  .seq-cards{grid-template-columns:1fr} .card{padding:20px}
+  .icon-btn.wide-only{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" aria-live="polite"></div>
+<div id="modal"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   세이프 코드 : 잠긴 학교를 탈출하라 (중학생 편)
+   - 외부 파일 없이 이 HTML 하나로 동작합니다.
+   - 문제/해설을 바꾸려면 아래 ZONES 데이터만 수정하면 됩니다.
+   ===================================================================== */
+
+/* ---------- 장면 그림(SVG) 도우미 ---------- */
+function person(x,y,o={}){ // 발 위치 기준 간단한 사람
+  const s=o.s||1,c=o.c||"#4d7cc9",skin=o.skin||"#f1c9a5",hair=o.hair||"#2b2330";
+  return `<g transform="translate(${x} ${y}) scale(${s}) ${o.rot?`rotate(${o.rot})`:""}">
+    <rect x="-20" y="-78" width="16" height="78" rx="8" fill="#27314f"/><rect x="4" y="-78" width="16" height="78" rx="8" fill="#27314f"/>
+    <rect x="-28" y="-170" width="56" height="104" rx="20" fill="${c}"/>
+    ${o.bag?`<rect x="${o.bag<0?-42:26}" y="-160" width="18" height="66" rx="8" fill="#c8553d"/>`:""}
+    <circle cy="-196" r="27" fill="${skin}"/><path d="M-27 -200a27 27 0 0 1 54 0q-10 -14 -27 -14t-27 14z" fill="${hair}"/>
+    ${o.helmet?`<path d="M-30 -202a30 30 0 0 1 60 0z" fill="#ffd166" stroke="#b9862b" stroke-width="3"/>`:""}
+    ${o.extra||""}</g>`;
+}
+const DEFS=`<defs>
+  <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f77"/><stop offset=".55" stop-color="#c7577a"/><stop offset="1" stop-color="#ffb26b"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#5c3a28"/></linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4674"/><stop offset="1" stop-color="#2a335a"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff2c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+</defs>`;
+const svg=inner=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" font-family="inherit">${DEFS}${inner}</svg>`;
+const windowDusk=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#dusk)" stroke="#1b2140" stroke-width="10"/>
+  <path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="#1b2140" stroke-width="8"/>`;
+
+const SCENES={
+lab:()=>svg(`
+  <rect width="1600" height="900" fill="url(#wall)"/><rect y="640" width="1600" height="260" fill="#39405f"/>
+  <path d="M0 640h1600" stroke="#1b2140" stroke-width="6"/>
+  ${windowDusk(60,90,330,250)}
+  <rect x="470" y="90" width="620" height="240" rx="8" fill="#1f4d44" stroke="#7a5a3a" stroke-width="12"/>
+  <text x="780" y="170" text-anchor="middle" fill="#cfe8dd" font-size="40" font-weight="700">오늘의 실험 : 산과 염기</text>
+  <text x="780" y="230" text-anchor="middle" fill="#9cc7b7" font-size="28">HCl + NaOH → NaCl + H₂O</text>
+  <text x="780" y="285" text-anchor="middle" fill="#ffd27a" font-size="26">※ 실험 전 보호 장비 착용</text>
+  <!-- 시약 선반 -->
+  <rect x="1180" y="120" width="360" height="270" rx="8" fill="#24294a" stroke="#141832" stroke-width="8"/>
+  <path d="M1180 255h360" stroke="#141832" stroke-width="8"/>
+  <g>${[0,1,2].map(i=>`<rect x="${1210+i*70}" y="170" width="44" height="78" rx="8" fill="#7fb7d9"/><rect x="${1220+i*70}" y="152" width="24" height="20" fill="#333a5c"/><rect x="${1214+i*70}" y="196" width="36" height="26" fill="#fff"/><path d="M${1220+i*70} 206h24M${1220+i*70} 214h16" stroke="#555" stroke-width="3"/>`).join("")}</g>
+  <!-- 라벨 없고 뚜껑 열린 시약병 -->
+  <rect x="1430" y="160" width="56" height="88" rx="8" fill="#d8c25a"/><rect x="1444" y="140" width="28" height="22" fill="#d8c25a" opacity=".7"/>
+  <rect x="1492" y="232" width="34" height="16" rx="4" fill="#333a5c" transform="rotate(-18 1509 240)"/>
+  <path d="M1452 132q-10 -16 4 -28M1468 130q10 -14 -2 -30" stroke="#f3e9a6" stroke-width="4" fill="none" opacity=".8"/>
+  <g>${[0,1,2,3].map(i=>`<rect x="${1215+i*78}" y="300" width="50" height="80" rx="8" fill="${["#8fd0a8","#d99a7f","#9aa4e8","#8fd0a8"][i]}"/><rect x="${1221+i*78}" y="326" width="38" height="24" fill="#fff"/>`).join("")}</g>
+  <!-- 실험대 -->
+  <rect x="40" y="560" width="1520" height="40" rx="8" fill="#2a2f45"/><rect x="70" y="600" width="1460" height="200" fill="#4a5278"/>
+  <path d="M430 600v200M820 600v200M1210 600v200" stroke="#39405f" stroke-width="6"/>
+  <!-- 싱크대 + 물웅덩이 + 전열기 -->
+  <rect x="100" y="548" width="210" height="22" rx="6" fill="#aab3c9"/><path d="M190 548v-70h60v24" stroke="#c9d1e3" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <ellipse cx="300" cy="566" rx="120" ry="12" fill="#6fb6ff" opacity=".65"/>
+  <rect x="320" y="520" width="110" height="42" rx="8" fill="#22263c"/><ellipse cx="375" cy="520" rx="44" ry="9" fill="#ff7a4d"/>
+  <path d="M320 548q-40 6 -60 16q-40 20 -90 6" stroke="#111" stroke-width="6" fill="none"/>
+  <!-- 과자와 음료 -->
+  <rect x="590" y="486" width="46" height="76" rx="10" fill="#e5484d"/><rect x="606" y="470" width="14" height="20" fill="#fff"/><path d="M613 470l14 -26" stroke="#fff" stroke-width="5"/>
+  <path d="M650 562l10 -66h84l10 66z" fill="#ffc94a"/><text x="702" y="540" text-anchor="middle" font-size="22" font-weight="900" fill="#a2441f">칩</text>
+  <circle cx="770" cy="556" r="8" fill="#e9b65a"/><circle cx="790" cy="560" r="6" fill="#e9b65a"/>
+  <!-- 비커들 -->
+  <path d="M880 480h70v70q0 12 -12 12h-46q-12 0 -12 -12z" fill="#bfe3ff" opacity=".55" stroke="#e8f4ff" stroke-width="4"/><rect x="884" y="520" width="62" height="38" fill="#7ad0c0" opacity=".8"/>
+  <!-- 알코올램프 + 종이 -->
+  <path d="M1080 562q-8 -48 40 -52q48 4 40 52z" fill="#9fd1ff" opacity=".8" stroke="#e8f4ff" stroke-width="4"/><rect x="1108" y="494" width="24" height="18" fill="#c9a24b"/>
+  <circle cx="1120" cy="470" r="46" fill="url(#glow)"/><path d="M1120 440q18 26 0 52q-18 -26 0 -52z" fill="#ffb347"/><path d="M1120 458q8 14 0 30q-8 -16 0 -30z" fill="#fff3c4"/>
+  <g transform="rotate(-8 1230 540)"><rect x="1170" y="500" width="130" height="70" fill="#f6f1e4"/><path d="M1184 518h100M1184 534h100M1184 550h70" stroke="#9aa" stroke-width="4"/></g>
+  <g transform="rotate(6 1300 540)"><rect x="1250" y="512" width="120" height="56" fill="#fffaf0"/><path d="M1262 528h90M1262 544h60" stroke="#9aa" stroke-width="4"/></g>
+  <!-- 깨진 비커 -->
+  <path d="M330 800l14 -52h60l-10 30l24 22z" fill="#bfe3ff" opacity=".6" stroke="#e8f4ff" stroke-width="4"/>
+  <path d="M420 818l26 -12l-6 22zM300 826l22 6l-18 12zM452 790l14 8l-16 6z" fill="#e8f4ff"/>
+  <ellipse cx="380" cy="830" rx="90" ry="12" fill="#7ad0c0" opacity=".45"/>
+  <!-- 의자 -->
+  <rect x="980" y="760" width="120" height="16" rx="6" fill="#22263c"/><path d="M996 776v90M1084 776v90" stroke="#22263c" stroke-width="10"/>`),
+
+corridor:()=>svg(`
+  <rect width="1600" height="900" fill="#2c3560"/>
+  <path d="M0 900L560 560h480L1600 900z" fill="#50587c"/><path d="M0 0L560 150h480L1600 0z" fill="#232a4d"/>
+  <path d="M0 0L560 150V560L0 900z" fill="#39446f"/><path d="M1600 0L1040 150V560L1600 900z" fill="#333d68"/>
+  <rect x="560" y="150" width="480" height="410" fill="#2a3259"/>
+  <path d="M800 560L800 900" stroke="#646d92" stroke-width="4" stroke-dasharray="26 22"/>
+  <!-- 비상구 -->
+  <rect x="690" y="250" width="220" height="310" fill="#55607f" stroke="#1b2140" stroke-width="8"/><path d="M800 250v310" stroke="#1b2140" stroke-width="6"/>
+  <rect x="730" y="176" width="140" height="52" rx="8" fill="#19b36b"/><text x="800" y="212" text-anchor="middle" fill="#fff" font-size="28" font-weight="900">비상구 🏃</text>
+  <path d="M760 400q40 26 80 0" stroke="#c9ced9" stroke-width="10" fill="none"/><rect x="784" y="398" width="32" height="38" rx="6" fill="#d7a53a" stroke="#7b5a12" stroke-width="4"/>
+  <rect x="700" y="480" width="90" height="80" fill="#b98a55" stroke="#7b5a34" stroke-width="5"/><rect x="800" y="500" width="100" height="60" fill="#c79a66" stroke="#7b5a34" stroke-width="5"/><rect x="730" y="420" width="80" height="60" fill="#c79a66" stroke="#7b5a34" stroke-width="5"/>
+  <!-- 왼쪽 벽 : 소화기 + 상자 -->
+  <path d="M110 330l150 -44v70l-150 52z" fill="#b91c1c"/><text x="182" y="356" fill="#fff" font-size="26" font-weight="900" transform="rotate(-16 182 356)">소화기</text>
+  <rect x="150" y="440" width="50" height="150" rx="20" fill="#e03131"/><rect x="164" y="416" width="22" height="28" fill="#222"/><path d="M186 426q40 0 40 50" stroke="#111" stroke-width="8" fill="none"/>
+  <rect x="60" y="560" width="170" height="150" fill="#c79a66" stroke="#7b5a34" stroke-width="6"/><path d="M60 620h170M145 560v60" stroke="#7b5a34" stroke-width="5"/>
+  <rect x="200" y="630" width="130" height="120" fill="#b98a55" stroke="#7b5a34" stroke-width="6"/>
+  <!-- 콘센트 문어발 -->
+  <path d="M400 560l60 -20v56l-60 26z" fill="#e9edf5"/><circle cx="430" cy="575" r="7" fill="#333"/>
+  <rect x="400" y="760" width="200" height="40" rx="10" fill="#f1f3f8" transform="rotate(-10 500 780)"/>
+  <g transform="rotate(-10 500 780)">${[0,1,2,3,4].map(i=>`<rect x="${412+i*37}" y="744" width="26" height="24" rx="4" fill="#222"/>`).join("")}</g>
+  <path d="M430 600q-30 100 0 160M430 740q-60 60 -40 110M470 734q0 80 40 120M540 722q60 40 50 130M580 716q70 10 120 90" stroke="#111" stroke-width="6" fill="none"/>
+  <rect x="330" y="820" width="90" height="50" rx="8" fill="#3b82f6"/><rect x="560" y="836" width="70" height="44" rx="8" fill="#222"/><rect x="690" y="800" width="80" height="50" rx="8" fill="#f59e0b"/>
+  <path d="M470 720l8 -22l-14 4l10 -22" stroke="#ffd43b" stroke-width="6" fill="none"/>
+  <!-- 오른쪽 : 방화문 + 고임목 -->
+  <path d="M1150 216l260 -92v640l-260 -150z" fill="#6b7280" stroke="#1b2140" stroke-width="8"/>
+  <path d="M1180 250l200 -70v170l-200 50z" fill="#4b5563"/>
+  <rect x="1215" y="290" width="150" height="50" rx="6" fill="#e03131" transform="skewY(-19)" style="transform-box:fill-box;transform-origin:center"/>
+  <text x="1290" y="318" text-anchor="middle" fill="#fff" font-size="26" font-weight="900" transform="rotate(-19 1290 318)">방화문</text>
+  <text x="1290" y="420" text-anchor="middle" fill="#e5e7eb" font-size="22" font-weight="700" transform="rotate(-19 1290 420)">항상 닫아 두세요</text>
+  <path d="M1400 770l90 20l-90 -62z" fill="#c2884a" stroke="#7b5a34" stroke-width="5"/>
+  <rect x="1440" y="640" width="60" height="140" rx="22" fill="#e03131"/><rect x="1458" y="616" width="24" height="28" fill="#222"/>
+  <path d="M1410 124l150 -60v770l-150 -70" fill="none" stroke="#1b2140" stroke-width="8"/>
+  <!-- 천장등 -->
+  <rect x="700" y="70" width="200" height="16" rx="8" fill="#fff6d6"/><ellipse cx="800" cy="90" rx="220" ry="46" fill="url(#glow)" opacity=".45"/>`),
+
+road:()=>svg(`
+  <rect width="1600" height="900" fill="url(#dusk)"/>
+  <rect x="0" y="130" width="560" height="210" fill="#3a4674"/><rect x="60" y="170" width="70" height="60" fill="#ffd98a"/><rect x="170" y="170" width="70" height="60" fill="#22294d"/><rect x="280" y="170" width="70" height="60" fill="#ffd98a"/><rect x="390" y="170" width="70" height="60" fill="#22294d"/>
+  <rect x="600" y="230" width="150" height="110" fill="#2f3a66"/><rect x="560" y="190" width="40" height="150" fill="#4b5563"/>
+  <text x="675" y="296" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">○○중학교</text>
+  <rect x="0" y="340" width="1600" height="110" fill="#7c86a8"/><rect x="0" y="450" width="1600" height="360" fill="#333a55"/><rect x="0" y="810" width="1600" height="90" fill="#7c86a8"/>
+  <path d="M0 630h560M1080 630h520" stroke="#f5d76e" stroke-width="8" stroke-dasharray="60 40"/>
+  <g>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${600+i*56}" y="456" width="36" height="348" fill="#e8ecf5"/>`).join("")}</g>
+  <text x="60" y="790" fill="#fff" font-size="40" font-weight="900" opacity=".55">학교 앞 천천히</text>
+  <!-- 신호등 -->
+  <rect x="1060" y="150" width="14" height="250" fill="#2a2f45"/><rect x="1030" y="130" width="74" height="150" rx="12" fill="#151a30"/>
+  <circle cx="1067" cy="170" r="22" fill="#4a2020"/><circle cx="1067" cy="236" r="22" fill="#39e08a"/><circle cx="1067" cy="236" r="40" fill="#39e08a" opacity=".25"/>
+  <text x="1140" y="250" fill="#39e08a" font-size="50" font-weight="900">3</text>
+  <!-- 킥보드 2인 -->
+  <path d="M190 700h220M400 700l-20 -230" stroke="#111827" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M350 470h70" stroke="#111827" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="200" cy="716" r="24" fill="#111827"/><circle cx="410" cy="716" r="24" fill="#111827"/>
+  ${person(250,694,{c:"#e879a6",s:.95})}${person(330,694,{c:"#4d7cc9",s:1})}
+  <!-- 스몸비 -->
+  ${person(720,720,{c:"#f2c14e",bag:-1,extra:`<rect x="20" y="-168" width="22" height="36" rx="5" fill="#111"/><rect x="23" y="-164" width="16" height="26" fill="#8fd3ff"/><path d="M-24 -196q0 30 -6 60M24 -196q0 30 6 44" stroke="#fff" stroke-width="4" fill="none"/><circle cx="-26" cy="-196" r="7" fill="#fff"/><circle cx="26" cy="-196" r="7" fill="#fff"/>`})}
+  <!-- 뛰어드는 학생 -->
+  ${person(960,470,{c:"#6ad1a3",s:.82,rot:14,bag:-1})}
+  <path d="M900 420h-40M905 380h-50M900 340h-36" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  <!-- 우회전 트럭 + 자전거 -->
+  <rect x="1150" y="360" width="330" height="230" rx="12" fill="#e7ebf3"/><rect x="1480" y="430" width="110" height="160" rx="14" fill="#3b82f6"/><rect x="1500" y="446" width="76" height="60" rx="6" fill="#bfe3ff"/>
+  <circle cx="1230" cy="600" r="38" fill="#111827"/><circle cx="1420" cy="600" r="38" fill="#111827"/><circle cx="1540" cy="600" r="34" fill="#111827"/>
+  <path d="M1520 350q60 -10 60 60" stroke="#ffd43b" stroke-width="10" fill="none" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <path d="M1560 690q-90 60 -200 40" stroke="#ffd43b" stroke-width="8" fill="none" stroke-dasharray="20 14"/><path d="M1350 712l34 -2l-18 26z" fill="#ffd43b"/>
+  <circle cx="1270" cy="730" r="34" fill="none" stroke="#111827" stroke-width="9"/><circle cx="1390" cy="730" r="34" fill="none" stroke="#111827" stroke-width="9"/>
+  <path d="M1270 730l50 -60h50l20 60M1320 670l-14 -30M1370 670l20 -34h24" stroke="#ef4444" stroke-width="8" fill="none" stroke-linecap="round"/>
+  ${person(1322,676,{c:"#a78bfa",s:.78,helmet:1})}`),
+
+gym:()=>svg(`
+  <rect width="1600" height="900" fill="#34406d"/><rect y="0" width="1600" height="90" fill="#262f55"/>
+  <g>${[0,1,2,3,4,5].map(i=>`<rect x="${90+i*270}" y="24" width="120" height="16" rx="8" fill="#fff6d6"/>`).join("")}</g>
+  <rect y="600" width="1600" height="300" fill="url(#wood)"/>
+  <path d="M0 600h1600" stroke="#1b2140" stroke-width="6"/>
+  <path d="M0 700h1600M800 600v300" stroke="#f3e2c2" stroke-width="6" opacity=".6"/><ellipse cx="800" cy="760" rx="170" ry="60" fill="none" stroke="#f3e2c2" stroke-width="6" opacity=".6"/>
+  <!-- AED 보관함 + 앞을 막은 장비 -->
+  <rect x="130" y="250" width="150" height="170" rx="10" fill="#f8fafc" stroke="#16a34a" stroke-width="10"/>
+  <text x="205" y="300" text-anchor="middle" fill="#16a34a" font-size="38" font-weight="900">AED</text>
+  <path d="M205 320c-30 -30 -62 6 0 56c62 -50 30 -86 0 -56z" fill="#ef4444"/><path d="M196 334l-14 26h20l-10 22" stroke="#fff" stroke-width="6" fill="none"/>
+  <text x="205" y="236" text-anchor="middle" fill="#bbf7d0" font-size="22" font-weight="700">자동심장충격기</text>
+  <rect x="70" y="400" width="130" height="310" rx="14" fill="#2563eb" stroke="#1e3a8a" stroke-width="6"/><rect x="170" y="380" width="130" height="330" rx="14" fill="#3b82f6" stroke="#1e3a8a" stroke-width="6"/>
+  <rect x="250" y="560" width="110" height="150" rx="8" fill="none" stroke="#9ca3af" stroke-width="8"/><circle cx="285" cy="590" r="30" fill="#f97316"/><circle cx="330" cy="640" r="30" fill="#f97316"/><circle cx="284" cy="670" r="30" fill="#eab308"/>
+  <!-- 농구 골대 + 매달린 학생 -->
+  <rect x="660" y="110" width="280" height="180" rx="8" fill="#f8fafc" stroke="#111827" stroke-width="8"/><rect x="750" y="190" width="100" height="74" fill="none" stroke="#ef4444" stroke-width="8"/>
+  <ellipse cx="800" cy="296" rx="62" ry="14" fill="none" stroke="#f97316" stroke-width="10"/>
+  <path d="M742 300l16 70M770 306l8 66M800 310v64M830 306l-8 66M858 300l-16 70" stroke="#fff" stroke-width="4" opacity=".8"/>
+  <g transform="translate(800 300)"><path d="M-30 0v60M30 0v60" stroke="#f1c9a5" stroke-width="14" stroke-linecap="round"/>
+    <circle cy="66" r="26" fill="#f1c9a5"/><path d="M-26 62a26 26 0 0 1 52 0q-26 -14 -52 0z" fill="#2b2330"/>
+    <rect x="-28" y="90" width="56" height="100" rx="20" fill="#ef4444"/><path d="M-14 186l-18 76M14 186l22 70" stroke="#27314f" stroke-width="16" stroke-linecap="round"/></g>
+  <path d="M700 330q-14 20 0 40M900 330q14 20 0 40" stroke="#ffd43b" stroke-width="6" fill="none"/>
+  <!-- 쏟아진 물 -->
+  <ellipse cx="590" cy="790" rx="120" ry="26" fill="#8fd3ff" opacity=".7"/><ellipse cx="560" cy="784" rx="40" ry="8" fill="#fff" opacity=".5"/>
+  <g transform="rotate(78 690 760)"><rect x="670" y="720" width="40" height="84" rx="12" fill="#bfe3ff" stroke="#e8f4ff" stroke-width="4"/><rect x="678" y="704" width="24" height="18" fill="#2563eb"/></g>
+  <!-- 기울어진 이동식 골대 -->
+  <g transform="rotate(-13 1300 760)"><path d="M1120 760V420h360v340" fill="none" stroke="#f8fafc" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M1150 440v310M1200 440v310M1250 440v310M1300 440v310M1350 440v310M1400 440v310M1450 440v310M1128 500h344M1128 580h344M1128 660h344" stroke="#e5e7eb" stroke-width="3" opacity=".55"/></g>
+  <path d="M1100 800h80" stroke="#111827" stroke-width="10"/><circle cx="1500" cy="800" r="12" fill="#111827"/>
+  <path d="M1080 400q-30 30 -20 70M1540 360q30 30 22 70" stroke="#ffd43b" stroke-width="6" fill="none"/>
+  ${person(1280,800,{c:"#6ad1a3",s:.8})}
+  <circle cx="1010" cy="800" r="30" fill="#f97316"/><path d="M980 800h60M1010 770v60" stroke="#7c2d12" stroke-width="3"/>`),
+
+pc:()=>svg(`
+  <rect width="1600" height="900" fill="url(#wall)"/><rect y="700" width="1600" height="200" fill="#39405f"/>
+  ${windowDusk(1240,60,300,170)}
+  <rect x="80" y="60" width="420" height="150" rx="8" fill="#f8fafc"/><text x="290" y="120" text-anchor="middle" font-size="34" font-weight="900" fill="#1e3a8a">컴퓨터실 이용 수칙</text>
+  <text x="290" y="168" text-anchor="middle" font-size="24" fill="#334155">사용 후 로그아웃 · 개인정보 보호</text>
+  <rect x="40" y="640" width="1520" height="34" rx="8" fill="#2a2f45"/><rect x="70" y="674" width="1460" height="150" fill="#4a5278"/>
+  ${[0,1,2].map(i=>{const x=110+i*500;return `<rect x="${x}" y="330" width="380" height="250" rx="14" fill="#0f172a" stroke="#cbd5e1" stroke-width="10"/><rect x="${x+160}" y="580" width="60" height="44" fill="#94a3b8"/><rect x="${x+110}" y="620" width="160" height="16" rx="6" fill="#94a3b8"/>`}).join("")}
+  <!-- 모니터1 : 로그인 화면 + 포스트잇 -->
+  <rect x="124" y="344" width="352" height="222" fill="#1e293b"/><circle cx="300" cy="410" r="30" fill="#64748b"/>
+  <rect x="210" y="456" width="180" height="28" rx="6" fill="#f8fafc"/><text x="222" y="477" font-size="18" fill="#334155">minjun2012</text>
+  <rect x="210" y="494" width="180" height="28" rx="6" fill="#f8fafc"/><text x="222" y="516" font-size="20" fill="#334155">●●●●●●●●</text>
+  <g transform="rotate(7 440 310)"><rect x="380" y="270" width="130" height="110" fill="#fde047"/><text x="445" y="304" text-anchor="middle" font-size="20" font-weight="900" fill="#713f12">PW</text>
+  <text x="445" y="334" text-anchor="middle" font-size="19" font-weight="700" fill="#713f12">minjun0314!</text><text x="445" y="362" text-anchor="middle" font-size="16" fill="#713f12">(전부 같은 비번)</text></g>
+  <!-- 모니터2 : 도박 광고 팝업 -->
+  <rect x="624" y="344" width="352" height="222" fill="#e2e8f0"/><path d="M640 366h200M640 390h300M640 414h260" stroke="#94a3b8" stroke-width="8"/>
+  <rect x="664" y="402" width="290" height="150" rx="10" fill="#7f1d1d" stroke="#fde047" stroke-width="6"/>
+  <text x="809" y="444" text-anchor="middle" font-size="30" font-weight="900" fill="#fde047">🎰 용돈 2배 이벤트!</text>
+  <text x="809" y="482" text-anchor="middle" font-size="22" fill="#fff">사다리·홀짝 첫 충전 +100%</text>
+  <rect x="734" y="500" width="150" height="38" rx="19" fill="#fde047"/><text x="809" y="527" text-anchor="middle" font-size="20" font-weight="900" fill="#7f1d1d">지금 가입하기</text>
+  <!-- 모니터3 : 단체 대화방 -->
+  <rect x="1124" y="344" width="352" height="222" fill="#b6d0e2"/><rect x="1124" y="344" width="352" height="34" fill="#8fb2c9"/><text x="1136" y="368" font-size="18" font-weight="900" fill="#0f172a">2학년 3반 (31)</text>
+  <rect x="1140" y="390" width="230" height="34" rx="12" fill="#fff"/><text x="1152" y="413" font-size="17" fill="#111">ㅋㅋ 이거 걔 굴욕짤임</text>
+  <rect x="1140" y="432" width="96" height="70" rx="8" fill="#64748b"/><text x="1188" y="476" text-anchor="middle" font-size="28">🙈</text>
+  <rect x="1246" y="462" width="216" height="34" rx="12" fill="#fff"/><text x="1258" y="485" font-size="17" fill="#111">다른 반에도 퍼뜨려 ㅋㅋ</text>
+  <rect x="1270" y="512" width="192" height="34" rx="12" fill="#fde047"/><text x="1282" y="535" font-size="17" fill="#111">걔 초대해서 놀리자</text>
+  <!-- 스마트폰 : 스미싱 -->
+  <g transform="rotate(-9 1010 720)"><rect x="930" y="640" width="170" height="250" rx="22" fill="#0f172a" stroke="#cbd5e1" stroke-width="6"/><rect x="944" y="664" width="142" height="204" rx="8" fill="#f8fafc"/>
+  <text x="954" y="692" font-size="15" font-weight="900" fill="#b91c1c">[Web발신]</text><text x="954" y="716" font-size="15" fill="#111">[○○택배] 주소 불일치</text>
+  <text x="954" y="738" font-size="15" fill="#111">배송 보류. 주소 확인:</text><text x="954" y="762" font-size="15" fill="#2563eb" text-decoration="underline">hxxp://bit.ly/x9Kq</text>
+  <rect x="954" y="784" width="122" height="30" rx="8" fill="#e2e8f0"/><text x="1015" y="805" text-anchor="middle" font-size="14" fill="#334155">오후 4:52</text></g>
+  <!-- 키보드·의자 -->
+  ${[0,1,2].map(i=>`<rect x="${190+i*500}" y="646" width="220" height="20" rx="6" fill="#cbd5e1"/>`).join("")}
+  <rect x="640" y="770" width="200" height="130" rx="20" fill="#1f2540"/><rect x="150" y="790" width="200" height="110" rx="20" fill="#1f2540"/>`),
+
+control:()=>svg(`
+  <rect width="1600" height="900" fill="#1d2444"/><rect y="700" width="1600" height="200" fill="#2a3152"/>
+  <path d="M0 700h1600" stroke="#111530" stroke-width="6"/>
+  <!-- 지진 대피 안내도 -->
+  <rect x="80" y="110" width="330" height="270" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="10"/>
+  <text x="245" y="160" text-anchor="middle" font-size="30" font-weight="900" fill="#166534">지진 대피 안내도</text>
+  <path d="M120 190h250v150H120z" fill="none" stroke="#64748b" stroke-width="5"/><path d="M200 190v90M290 250v90M120 270h80" stroke="#64748b" stroke-width="5"/>
+  <path d="M150 230h30v80h170" stroke="#16a34a" stroke-width="8" fill="none" stroke-dasharray="14 8"/><path d="M350 296l22 14l-22 14z" fill="#16a34a"/>
+  <path d="M118 420l26 -30l22 26l26 -34l24 30l28 -32l24 34l26 -30l24 30" stroke="#f59e0b" stroke-width="8" fill="none"/>
+  <!-- 화재 수신기 -->
+  <rect x="470" y="130" width="280" height="330" rx="12" fill="#b91c1c" stroke="#7f1d1d" stroke-width="8"/>
+  <text x="610" y="180" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">화재 수신기</text>
+  <rect x="500" y="200" width="220" height="80" rx="6" fill="#111827"/><text x="610" y="250" text-anchor="middle" font-size="26" font-weight="900" fill="#f87171">2층 복도 감지</text>
+  <g>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${520+(i%4)*60}" cy="${320+Math.floor(i/4)*50}" r="14" fill="${i==1?"#fde047":i==5?"#f87171":"#4b5563"}"/>`).join("")}</g>
+  <rect x="540" y="412" width="140" height="30" rx="8" fill="#fff"/><text x="610" y="434" text-anchor="middle" font-size="18" font-weight="900" fill="#b91c1c">신고 ☎ 11?</text>
+  <!-- 중앙 잠금 단말기 -->
+  <rect x="690" y="520" width="230" height="330" rx="16" fill="#0f172a" stroke="#64748b" stroke-width="8"/>
+  <rect x="716" y="546" width="178" height="60" rx="8" fill="#052e2b"/><text x="805" y="588" text-anchor="middle" font-size="34" font-weight="900" fill="#5fe3b9" letter-spacing="10">＊＊＊＊</text>
+  <g>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${722+(i%3)*60}" y="${624+Math.floor(i/3)*56}" width="46" height="42" rx="8" fill="#334155"/><text x="${745+(i%3)*60}" y="${654+Math.floor(i/3)*56}" text-anchor="middle" font-size="22" font-weight="900" fill="#e2e8f0">${i+1}</text>`).join("")}</g>
+  <rect x="716" y="800" width="178" height="30" rx="8" fill="#b91c1c"/><text x="805" y="822" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">교문 잠금 LOCKED</text>
+  <!-- CPR 안내판 -->
+  <rect x="830" y="110" width="300" height="340" rx="8" fill="#f8fafc" stroke="#ef4444" stroke-width="10"/>
+  <text x="980" y="160" text-anchor="middle" font-size="30" font-weight="900" fill="#b91c1c">심폐소생술</text>
+  <path d="M980 196c-34 -34 -70 8 0 62c70 -54 34 -96 0 -62z" fill="#ef4444"/>
+  <rect x="880" y="330" width="200" height="40" rx="20" fill="#f1c9a5"/><circle cx="868" cy="350" r="26" fill="#f1c9a5"/>
+  <path d="M980 270v56M962 308l18 20l18 -20" stroke="#111827" stroke-width="8" fill="none"/>
+  <text x="980" y="412" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">분당 100~120회 · 깊이 ?cm</text>
+  <!-- 상담 게시판 -->
+  <rect x="1200" y="120" width="330" height="300" rx="8" fill="#7c5a3a"/><rect x="1216" y="136" width="298" height="268" fill="#c9a36b"/>
+  <rect x="1236" y="156" width="258" height="150" fill="#ede9fe"/><text x="1365" y="200" text-anchor="middle" font-size="28" font-weight="900" fill="#5b21b6">혼자 고민하지 마세요</text>
+  <text x="1365" y="244" text-anchor="middle" font-size="22" fill="#4c1d95">학교폭력 신고·상담</text><text x="1365" y="286" text-anchor="middle" font-size="30" font-weight="900" fill="#5b21b6">☎ 11? · #0117</text>
+  <rect x="1236" y="322" width="120" height="66" fill="#fef9c3"/><rect x="1374" y="322" width="120" height="66" fill="#dcfce7"/><text x="1296" y="362" text-anchor="middle" font-size="18" fill="#713f12">Wee클래스</text><text x="1434" y="362" text-anchor="middle" font-size="18" fill="#14532d">또래상담</text>
+  <!-- 책상 + 메모 -->
+  <rect x="1040" y="610" width="500" height="30" rx="8" fill="#4a5278"/><rect x="1070" y="640" width="440" height="200" fill="#39405f"/>
+  <g transform="rotate(-5 1290 570)"><rect x="1180" y="520" width="230" height="96" fill="#fde047"/><text x="1295" y="556" text-anchor="middle" font-size="20" font-weight="900" fill="#713f12">관제 메모</text><text x="1295" y="592" text-anchor="middle" font-size="22" font-weight="900" fill="#713f12">땅 → 불 → 심장 → 마음</text></g>
+  <rect x="120" y="560" width="420" height="290" rx="12" fill="#111530"/><rect x="140" y="580" width="180" height="110" fill="#1e3a5f"/><rect x="340" y="580" width="180" height="110" fill="#1e3a5f"/><rect x="140" y="710" width="180" height="110" fill="#1e3a5f"/><rect x="340" y="710" width="180" height="110" fill="#3b1d1d"/>
+  <text x="430" y="772" text-anchor="middle" font-size="22" font-weight="900" fill="#f87171">CAM OFF</text>`),
+
+gate:()=>svg(`
+  <rect width="1600" height="900" fill="url(#dusk)"/>
+  <circle cx="1240" cy="560" r="150" fill="#ffd98a" opacity=".85"/><circle cx="1240" cy="560" r="260" fill="url(#glow)" opacity=".5"/>
+  <rect x="330" y="300" width="940" height="420" fill="#27305a"/><rect x="700" y="210" width="200" height="510" fill="#2f3a6b"/>
+  <circle cx="800" cy="290" r="42" fill="#f8fafc"/><path d="M800 290v-26M800 290l18 12" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+  <g>${[0,1,2,3,4,5].map(i=>[0,1,2].map(j=>`<rect x="${370+i*60+(i>2?370:0)}" y="${340+j*110}" width="40" height="64" fill="${(i+j)%3==0?"#ffd98a":"#151a36"}"/>`).join("")).join("")}</g>
+  <rect x="760" y="560" width="80" height="160" fill="#151a36"/>
+  <rect y="720" width="1600" height="180" fill="#191f3d"/>
+  <rect x="120" y="560" width="60" height="230" fill="#4b5563"/><rect x="1420" y="560" width="60" height="230" fill="#4b5563"/>
+  <g stroke="#9aa6c8" stroke-width="8">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(i=>`<path d="M${200+i*62} 610v180"/>`).join("")}<path d="M180 610h1240M180 790h1240"/></g>
+  <rect x="740" y="660" width="120" height="96" rx="14" fill="#b91c1c" stroke="#fde047" stroke-width="6"/><path d="M770 660v-30a30 30 0 0 1 60 0v30" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+  <circle cx="800" cy="700" r="12" fill="#111827"/><rect x="795" y="704" width="10" height="26" fill="#111827"/>`)
+};
+
+/* ---------- 게임 데이터 ---------- */
+const AGENTS=[
+  {id:"fox",icon:"🦊",name:"폭스",role:"관찰 담당",msg:"정답을 외우는 것보다 ‘왜 위험한지’ 설명할 수 있는 게 진짜 실력이야."},
+  {id:"owl",icon:"🦉",name:"아울",role:"분석 담당",msg:"급할수록 순서를 지켜. 순서가 틀리면 좋은 행동도 소용없어."},
+  {id:"cat",icon:"🐱",name:"캣",role:"기동 담당",msg:"‘설마’가 사고를 만들어. 익숙한 곳일수록 한 번 더 보자."},
+  {id:"bot",icon:"🤖",name:"비트",role:"통신 담당",msg:"혼자 해결하려 하지 마. 알리고 신고하는 것도 실력이야."}
+];
+
+const ZONES=[
+{id:"lab",short:"과학실",color:"var(--mint)",subject:"실험안전",badge:{icon:"🧪",name:"실험 안전 키"},
+ title:"과학실의 위험 신호를 찾아라",desc:"실험대와 선반에서 <b>위험요소 5개</b>를 찾으세요.",
+ tip:"실험은 ‘준비 – 실험 – 정리’ 모든 단계가 안전해야 해. 불, 약품, 유리, 전기를 살펴봐.",unfound:"아직 찾지 못한 위험",
+ spots:[
+  {id:"water",icon:"⚡",label:"물기 옆 전열기",x:4.5,y:50,w:23.5,h:15,lesson:"물은 전기를 통하게 해 감전·합선 위험이 커요. 전열 기구는 싱크대에서 떨어진 마른 곳에서, 젖지 않은 손으로 사용해요."},
+  {id:"snack",icon:"🥤",label:"실험대 위 음식물",x:36,y:50.5,w:14,h:13,lesson:"실험실에서는 약품이 음식에 묻거나 섞일 수 있어 먹고 마시지 않아요. 실험 후에는 반드시 손을 씻어요."},
+  {id:"lamp",icon:"🔥",label:"알코올램프 옆 종이",x:66,y:46,w:21,h:18,lesson:"불 주변에는 종이·옷소매·머리카락처럼 타기 쉬운 것을 두지 않아요. 긴 머리는 묶고, 램프는 뚜껑을 덮어 꺼요."},
+  {id:"bottle",icon:"🧴",label:"라벨 없는 열린 시약병",x:87.5,y:11,w:9.5,h:18,lesson:"라벨이 없는 약품은 정체를 알 수 없어 매우 위험해요. 사용하지 말고 선생님께 알리며, 시약병 뚜껑은 사용 직후 닫아요."},
+  {id:"glass",icon:"🫙",label:"깨진 유리 기구",x:17.5,y:81.5,w:13,h:13.5,lesson:"깨진 유리는 맨손으로 줍지 않아요. 주변에 알리고, 선생님 지도에 따라 빗자루·집게로 치워 전용 수거함에 버려요."}],
+ puzzle:{type:"ox",label:"LAB SAFETY · OX",items:[
+  {q:"시약의 냄새를 확인할 때는 코를 가까이 대지 않고, 손으로 부채질하듯 바람을 일으켜 맡는다.",a:"O",ex:"직접 들이마시면 호흡기를 다칠 수 있어요. 손으로 바람을 일으켜 조금만 맡아요."},
+  {q:"알코올램프의 불은 입으로 세게 불어서 끈다.",a:"X",ex:"입으로 불면 불이 번지거나 알코올 증기에 옮겨붙을 수 있어요. 뚜껑을 옆에서 덮어 꺼요."},
+  {q:"약품이 눈에 들어가면 비비지 말고 즉시 흐르는 물로 충분히(15분 이상) 씻어 내며 선생님께 알린다.",a:"O",ex:"비비면 각막이 손상돼요. 눈꺼풀을 벌려 흐르는 물로 충분히 씻고 바로 알린 뒤 진료를 받아요."}]},
+ summary:["불·약품·유리·전기 주변을 실험 전에 먼저 점검한다.","라벨 없는 약품은 쓰지 않고 선생님께 알린다.","사고가 나면 숨기지 말고 즉시 알리는 것이 가장 빠른 대처다."]},
+
+{id:"corridor",short:"복도",color:"var(--coral)",subject:"재난·화재안전",badge:{icon:"🧯",name:"대피로 패스"},
+ title:"막힌 대피로를 확보하라",desc:"화재 때 생명을 위협하는 <b>위험요소 4개</b>를 찾으세요.",
+ tip:"불이 났다고 상상해 봐. 소화기를 바로 꺼낼 수 있어? 비상구로 나갈 수 있어?",unfound:"숨은 화재 위험",
+ spots:[
+  {id:"ext",icon:"📦",label:"소화기 앞을 막은 상자",x:3,y:35,w:18.5,h:48.5,lesson:"소화기는 누구나 바로 꺼낼 수 있어야 해요. 초기 화재는 처음 몇 분이 가장 중요하므로 소화기 앞에 물건을 쌓아 두지 않아요."},
+  {id:"exit",icon:"🚪",label:"잠기고 막힌 비상구",x:42.5,y:27,w:15,h:36,lesson:"비상구를 잠그거나 앞에 물건을 쌓는 것은 법으로도 금지된 위험 행위예요. 발견하면 바로 선생님께 알려요."},
+  {id:"door",icon:"🚧",label:"고임목으로 열어 둔 방화문",x:71.5,y:15,w:22.5,h:73,lesson:"방화문은 불길과 연기가 퍼지는 것을 막아 대피 시간을 벌어 줘요. 고임목이나 소화기로 받쳐 열어 두면 안 돼요."},
+  {id:"plug",icon:"🔌",label:"문어발 충전",x:21.5,y:78,w:27,h:20.5,lesson:"한 콘센트에 여러 기기를 꽂으면 과열로 불이 날 수 있어요. 특히 배터리는 충전이 끝나면 분리하고, 자리를 비운 채 충전하지 않아요."}],
+ puzzle:{type:"seq",label:"FIRE DRILL · 순서 퍼즐",q:"소화기 사용 순서를 완성하세요",sub:"작은 불을 발견했다! 소화기를 들고 와서 가장 먼저 할 일부터 차례로 선택하세요.",
+  steps:[{icon:"📌",short:"안전핀 뽑기",text:"몸통을 잡고 안전핀을 뽑는다"},{icon:"🌬️",short:"노즐 조준",text:"바람을 등지고 노즐을 불의 아래쪽으로 향한다"},{icon:"✊",short:"손잡이 쥐기",text:"손잡이를 힘껏 움켜쥔다"},{icon:"🧹",short:"쓸듯이 분사",text:"빗자루로 쓸듯이 골고루 뿌린다"}],
+  ex:"‘핀 뽑고 – 향하고 – 쥐고 – 쓸기’. 불이 천장까지 번졌다면 끄려 하지 말고 즉시 대피하며 119에 신고해요."},
+ summary:["소화기·비상구·방화문 주변은 항상 비워 둔다.","소화기: 안전핀 → 노즐 조준 → 손잡이 → 쓸듯이.","대피할 때는 승강기 대신 계단, 젖은 수건으로 코와 입을 막고 낮은 자세."]},
+
+{id:"road",short:"통학로",color:"var(--amber)",subject:"교통안전",badge:{icon:"🧭",name:"통학 나침반"},
+ title:"하굣길의 위험 행동을 찾아라",desc:"교문 앞 도로에서 <b>위험 행동 4개</b>를 찾으세요.",
+ tip:"중학생 교통사고는 ‘나는 괜찮겠지’에서 시작돼. 타는 것, 보는 것, 서 있는 위치를 봐.",unfound:"숨은 교통 위험",
+ spots:[
+  {id:"pm",icon:"🛴",label:"전동킥보드 2인 탑승",x:9,y:42,w:19,h:41,lesson:"전동킥보드는 만 16세 이상이고 원동기장치자전거 면허 이상이 있어야 탈 수 있어요. 중학생은 탈 수 없고, 2인 탑승·안전모 미착용도 모두 위반이에요."},
+  {id:"phone",icon:"🎧",label:"이어폰·스마트폰 보행",x:39.5,y:48,w:11.5,h:33.5,lesson:"화면을 보며 걸으면 시야가 좁아지고, 이어폰은 경적 소리를 막아요. 길을 건널 때는 스마트폰을 넣고 이어폰을 빼요."},
+  {id:"dash",icon:"🏃",label:"깜빡이는 신호에 뛰어들기",x:51.5,y:26,w:22.5,h:27,lesson:"초록불이 깜빡이는 것은 ‘곧 바뀌니 새로 건너지 말라’는 뜻이에요. 아직 출발 전이라면 다음 신호를 기다려요."},
+  {id:"truck",icon:"🚚",label:"우회전 대형차 옆 자전거",x:75.5,y:47,w:16,h:40,lesson:"대형차는 사각지대가 넓고, 우회전할 때 뒷바퀴가 앞바퀴보다 안쪽으로 돌아요(내륜차). 대형차 옆에 붙지 말고 뒤에서 기다려요."}],
+ puzzle:{type:"mc",label:"TRAFFIC SAFETY · 선택형",items:[
+  {q:"전동킥보드(개인형 이동장치)에 대한 설명으로 옳은 것은?",opts:["중학생도 보호자가 허락하면 탈 수 있다","만 16세 이상이고 원동기장치자전거 면허 이상이 있어야 한다","가까운 거리는 안전모 없이 타도 된다","둘이 타면 무게가 실려 더 안정적이다"],a:1,ex:"면허 없이 타면 무면허 운전이에요. 안전모 착용, 1인 탑승, 보도 주행 금지도 꼭 지켜야 해요."},
+  {q:"횡단보도 앞에 도착했는데 초록불이 깜빡이기 시작했다. 가장 안전한 행동은?",opts:["전속력으로 뛰어서 건넌다","차가 멈춰 있으니 스마트폰을 보며 천천히 건넌다","건너지 않고 다음 초록불을 기다린다","횡단보도 옆 차도로 대각선으로 빨리 건넌다"],a:2,ex:"깜빡이는 신호에 출발하면 건너는 도중 신호가 바뀌어요. 다음 신호를 기다리는 몇십 초가 가장 안전한 선택이에요."},
+  {q:"자전거를 타고 가는데 옆 차로의 대형 트럭이 우회전 깜빡이를 켰다. 어떻게 해야 할까?",opts:["트럭보다 먼저 지나가려고 속도를 낸다","트럭 오른쪽 옆에 바짝 붙어 함께 돈다","트럭 뒤에서 멈춰 트럭이 지나간 뒤 움직인다","경적을 울리면 되므로 그대로 직진한다"],a:2,ex:"운전자는 차 오른쪽 옆과 바로 앞을 잘 볼 수 없어요. 대형차가 회전할 때는 뒤에서 기다리는 것이 원칙이에요."}]},
+ summary:["전동킥보드는 만 16세 이상 + 면허 필요. 중학생은 탈 수 없다.","길을 건널 때는 스마트폰·이어폰을 치우고 좌우를 확인한다.","대형차 옆·앞은 사각지대. 회전하는 차에서 멀리 떨어진다."]},
+
+{id:"gym",short:"체육관",color:"var(--sky)",subject:"응급처치",badge:{icon:"❤️",name:"하트 세이버"},
+ title:"체육관의 골든타임을 지켜라",desc:"사고와 응급 상황을 키우는 <b>위험요소 4개</b>를 찾으세요.",
+ tip:"심장이 멈추면 4분 안에 가슴압박을 시작해야 해. 필요한 장비를 바로 쓸 수 있는지도 봐.",unfound:"숨은 체육관 위험",
+ spots:[
+  {id:"aed",icon:"🩺",label:"AED 앞을 막은 장비",x:4,y:24,w:19,h:56,lesson:"자동심장충격기(AED)는 1분 1초가 급할 때 쓰는 장비예요. 위치를 미리 알아 두고, 보관함 앞에는 아무것도 두지 않아요."},
+  {id:"rim",icon:"🏀",label:"농구 골대에 매달리기",x:42,y:31,w:16,h:33,lesson:"림에 매달리면 골대가 파손되거나 넘어져 크게 다칠 수 있어요. 떨어질 때 머리·손목 부상 위험도 커요."},
+  {id:"wet",icon:"💧",label:"바닥에 쏟아진 물",x:29,y:79,w:17,h:14,lesson:"체육관 바닥의 물과 땀은 미끄러짐 사고의 주요 원인이에요. 발견하면 바로 닦거나, 주변에 알리고 표시해요."},
+  {id:"goal",icon:"🥅",label:"고정되지 않은 이동식 골대",x:67,y:40,w:29,h:52,lesson:"이동식 골대는 고정하지 않으면 넘어져 사람을 덮칠 수 있어요. 매달리거나 흔들지 말고, 고정 상태를 확인한 뒤 사용해요."}],
+ puzzle:{type:"seq",label:"FIRST AID · 순서 퍼즐",q:"심폐소생술 순서를 완성하세요",sub:"운동하던 친구가 갑자기 쓰러졌다! 가장 먼저 할 일부터 차례로 선택하세요.",
+  steps:[{icon:"🗣️",short:"반응 확인",text:"어깨를 두드리며 “괜찮아?” 하고 반응을 확인한다"},{icon:"📞",short:"119·AED 요청",text:"사람을 지목해 119 신고와 AED를 요청한다"},{icon:"👀",short:"호흡 확인",text:"10초 이내로 가슴의 움직임(호흡)을 확인한다"},{icon:"🙌",short:"가슴압박",text:"가슴 중앙을 분당 100~120회, 약 5cm 깊이로 압박한다"},{icon:"⚡",short:"AED 사용",text:"AED가 도착하면 전원을 켜고 음성 안내에 따른다"}],
+  ex:"“거기 파란 옷 입은 분, 119에 신고해 주세요!”처럼 한 사람을 정확히 지목해요. 가슴압박은 119가 올 때까지 멈추지 않아요."},
+ summary:["반응 확인 → 119·AED 요청 → 호흡 확인 → 가슴압박 → AED.","가슴압박: 분당 100~120회, 약 5cm, 30회 압박 : 2회 인공호흡.","AED와 소화기 위치는 평소에 알아 둔다."]},
+
+{id:"pc",short:"컴퓨터실",color:"var(--violet)",subject:"디지털 안전",badge:{icon:"🛡️",name:"사이버 실드"},
+ title:"화면 속 위험 신호를 찾아라",desc:"모니터와 스마트폰에서 <b>위험 신호 4개</b>를 찾으세요.",
+ tip:"온라인의 위험은 눈에 잘 안 보여. 화면에 적힌 글을 하나씩 읽어 봐.",unfound:"숨은 디지털 위험",
+ spots:[
+  {id:"pw",icon:"🔑",label:"포스트잇에 적은 비밀번호",x:22.5,y:28.5,w:10.5,h:15,lesson:"비밀번호를 적어 붙이거나 여러 사이트에 같은 비밀번호를 쓰면 한 번에 모두 털릴 수 있어요. 사이트마다 다르게 만들고 2단계 인증을 켜요."},
+  {id:"bet",icon:"🎰",label:"불법 도박 광고",x:40.5,y:43.5,w:20,h:19,lesson:"청소년 도박은 불법이고, ‘첫 충전 2배’는 빠져들게 하는 미끼예요. 빚과 2차 범죄로 이어질 수 있어요. 도박 문제 상담은 ☎1336."},
+  {id:"sms",icon:"📱",label:"스미싱 문자",x:57,y:71,w:13,h:27,lesson:"택배·환급·청첩장을 사칭한 문자의 링크를 누르면 악성 앱이 설치되어 개인정보와 돈이 빠져나갈 수 있어요. 누르지 말고 삭제·신고(☎118)해요."},
+  {id:"chat",icon:"💬",label:"단체방 사진 유포·따돌림",x:70,y:38,w:22.5,h:25,lesson:"동의 없이 사진을 퍼뜨리고 놀리는 것은 사이버폭력이에요. ‘보기만 한 것’도 피해를 키워요. 증거를 캡처하고 선생님·☎117에 알려요."}],
+ puzzle:{type:"mc",label:"DIGITAL SAFETY · 상황 판단",items:[
+  {s:"반 단체방에 친구 A의 굴욕 사진이 올라왔다. 다들 웃으며 “너도 다른 방에 퍼뜨려”라고 한다.",q:"가장 적절한 행동은?",opts:["분위기를 깨기 싫으니 이모티콘만 보낸다","공유하지 않고 화면을 캡처해 둔 뒤 선생님이나 117에 알린다","나만 아니면 되니 조용히 방을 나간다","A에게 “네가 참아”라고 말해 준다"],a:1,ex:"방관은 가해에 힘을 실어 줘요. 퍼뜨리지 않기 + 증거 남기기 + 어른에게 알리기가 피해 친구를 돕는 방법이에요."},
+  {s:"“[○○택배] 주소 불일치로 배송이 보류되었습니다. 주소 확인: bit.ly/…” 라는 문자가 왔다. 마침 기다리는 택배가 있다.",q:"가장 안전한 행동은?",opts:["기다리던 택배니까 링크를 눌러 주소를 입력한다","링크를 눌러 보고 이상하면 바로 끈다","친구들에게 문자를 전달해 물어본다","링크를 누르지 않고 택배사 공식 앱에서 직접 조회한다"],a:3,ex:"누르는 것만으로 악성 앱이 설치될 수 있어요. 확인은 항상 공식 앱·공식 홈페이지에서 직접 해요."},
+  {s:"게임에서 알게 된 ‘고등학생 형’이 기프티콘을 보내 주더니, 얼굴 사진과 사는 곳을 알려 달라며 “우리끼리 비밀”이라고 한다.",q:"가장 적절한 행동은?",opts:["선물을 받았으니 사진 한 장 정도는 보낸다","대화를 멈추고 내용을 저장한 뒤 보호자·선생님께 알리고 신고한다","혼자 해결하려고 욕을 하고 차단한다","부모님께 혼날 수 있으니 비밀로 하고 계속 지켜본다"],a:1,ex:"선물 → 비밀 → 사진 요구는 온라인 그루밍의 전형적인 순서예요. 증거를 남기고 믿을 수 있는 어른과 112·117에 알려요. 절대 네 잘못이 아니에요."}]},
+ summary:["비밀번호는 사이트마다 다르게, 링크는 누르기 전에 의심.","사이버폭력: 퍼뜨리지 않기 · 증거 남기기 · 알리기(117).","‘비밀로 하자’는 온라인 친구는 위험 신호. 혼자 해결하지 않는다."]},
+
+{id:"control",short:"관제실",color:"var(--amber)",subject:"종합·재난안전",badge:{icon:"🗝️",name:"마스터 코드"},
+ title:"안전 관제실의 암호를 해제하라",desc:"<b>단서 4개</b>를 찾아 각 질문의 답(숫자)으로 암호를 만드세요.",
+ tip:"단서마다 숫자 하나가 숨어 있어. 책상 위 메모가 입력 순서를 알려 줄 거야.",unfound:"아직 찾지 못한 단서",
+ spots:[
+  {id:"quake",icon:"🌏",key:"땅",digit:"3",label:"지진 대피 안내도",x:4,y:11,w:22.5,h:33,lesson:"지진은 흔들림이 멈춘 뒤에 계단으로 대피해요.",clue:"[땅] 건물이 흔들리는 동안 가장 먼저 할 행동의 번호는?  ① 계단으로 뛰어간다 ② 창문을 열고 밖을 본다 ③ 책상 아래로 들어가 머리와 몸을 보호한다 ④ 승강기를 탄다"},
+  {id:"fire",icon:"🔥",key:"불",digit:"9",label:"화재 수신기",x:28.5,y:13,w:19,h:39,lesson:"불이 나면 “불이야!” 외치고 비상벨을 누른 뒤 대피해 신고해요.",clue:"[불] 화재·구조·구급 신고 전화번호는 11□ 이다. □에 들어갈 숫자는?"},
+  {id:"cpr",icon:"❤️",key:"심장",digit:"5",label:"심폐소생술 안내판",x:51,y:11,w:20.5,h:40,lesson:"가슴압박은 강하고 빠르게, 멈추지 않는 것이 중요해요.",clue:"[심장] 성인 심폐소생술에서 가슴을 압박하는 깊이는 약 □cm 이다."},
+  {id:"mind",icon:"🤝",key:"마음",digit:"7",label:"상담 게시판",x:74.5,y:12.5,w:21.5,h:35,lesson:"학교폭력은 참거나 숨기지 않고 알리는 것이 해결의 시작이에요.",clue:"[마음] 학교폭력 신고·상담 전화번호는 11□ 이다. □에 들어갈 숫자는?"}],
+ puzzle:{type:"code",order:["quake","fire","cpr","mind"],memo:"관제 메모 : 땅 → 불 → 심장 → 마음"},
+ summary:["지진: 흔들릴 때는 책상 아래에서 머리 보호 → 멈추면 계단으로 넓은 곳에 대피.","화재·구조·구급 119, 학교폭력 117, 범죄 112.","모르면 묻고, 위험하면 알린다. 그것이 가장 확실한 안전 수칙이다."]}
+];
+const CODE=ZONES[5].puzzle.order.map(id=>ZONES[5].spots.find(s=>s.id===id).digit).join("");
+const PTS={spot:3,clue:2,quiz:4,seq:8,code:10,wrong:-2,hint:-2,miss:-1};
+const MAX=ZONES.reduce((n,z)=>n+z.spots.length*(z.puzzle.type==="code"?PTS.clue:PTS.spot)+(z.puzzle.type==="seq"?PTS.seq:z.puzzle.type==="code"?PTS.code:z.puzzle.items.length*PTS.quiz),0);
+const MODES={basic:{label:"기본",hints:5,miss:false,desc:"힌트 5개 · 잘못 눌러도 감점 없음"},hard:{label:"도전",hints:3,miss:true,desc:"힌트 3개 · 엉뚱한 곳을 누르면 1점 감점"}};
+
+/* ---------- 상태 ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const cfg=Object.assign({mode:"basic",sound:true,agent:"fox"},store.get("safecode-settings",{}));
+let S; let timerId=null; let audioCtx=null;
+function fresh(){return{screen:"intro",zi:0,stage:"explore",found:[],hintId:null,score:0,time:0,hints:MODES[cfg.mode].hints,hintsUsed:0,wrong:0,qi:0,locked:false,fb:null,wrongOpts:[],seq:[],seqOrder:[],badges:[],codeFails:0,date:""}}
+const $=s=>document.querySelector(s);
+const agent=()=>AGENTS.find(a=>a.id===cfg.agent)||AGENTS[0];
+const zone=()=>ZONES[S.zi];
+const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function saveCfg(){store.set("safecode-settings",cfg)}
+function add(n){S.score=Math.max(0,S.score+n);const el=$("#score");if(el)el.textContent=S.score}
+
+function beep(kind){
+  if(!cfg.sound)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const f={good:[523,659],bad:[220,170],click:[380,460],win:[523,659,784,1047]}[kind],t=audioCtx.currentTime;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=kind==="bad"?"sawtooth":"sine";f.forEach((v,i)=>o.frequency.setValueAtTime(v,t+i*.09));
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==="bad"?.04:.08,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.1+f.length*.09);
+    o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.15+f.length*.09);
+  }catch{}
+}
+let toastT=null;
+function toast(title,msg,tone="info",ms=4200){
+  $("#toast").innerHTML=`<div class="toast ${tone}" role="status"><div><b>${esc(title)}</b>${esc(msg)}</div></div>`;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$("#toast").innerHTML=""},ms);
+}
+function startTimer(){stopTimer();timerId=setInterval(()=>{S.time++;const el=$("#time");if(el)el.textContent=fmt(S.time)},1000)}
+function stopTimer(){clearInterval(timerId);timerId=null}
+
+/* ---------- 화면 ---------- */
+function render(){
+  const app=$("#app");
+  if(S.screen==="intro")app.innerHTML=viewIntro();
+  else if(S.screen==="final")app.innerHTML=viewFinal();
+  else app.innerHTML=viewHud()+(S.stage==="explore"?viewExplore():viewPuzzle());
+  document.documentElement.style.setProperty("--accent",S.screen==="play"?zone().color:"var(--amber)");
+  const key=S.screen+S.zi+S.stage+S.qi;if(key!==render.key){render.key=key;window.scrollTo(0,0)}
+}
+function viewIntro(){
+  const a=agent(),best=store.get("safecode-best",null);
+  return `<div class="intro-top"><button class="chip-btn" data-act="settings">⚙ 설정</button><button class="chip-btn" data-act="teacher">교사용 해설</button></div>
+  <section class="intro">
+    <div>
+      <span class="kicker alarm"><i></i> School Safety Escape · 중학생 편</span>
+      <h1>세이프 코드<em>잠긴 학교를 탈출하라</em></h1>
+      <p class="lead">동아리 활동이 끝난 저녁 6시, 안전 관제 시스템이 위험을 감지해 교문을 잠갔다. 여섯 구역의 위험을 직접 찾아내고 안전 코드를 풀어야 문이 열린다.</p>
+      <div class="agent-pick"><b>함께할 요원 선택 · ${a.role}</b>
+        <div class="agent-row" role="radiogroup" aria-label="함께할 요원 선택">${AGENTS.map(x=>`<button class="agent" role="radio" aria-checked="${x.id===a.id}" data-act="agent" data-id="${x.id}"><span>${x.icon}</span>${x.name}</button>`).join("")}</div>
+      </div>
+      <div class="intro-actions">
+        <button class="btn big" data-act="start">미션 시작 →</button>
+        <div class="facts"><span><b>6</b>개 구역</span><span><b>20</b>분 내외</span><span><b>${MAX}</b>점 만점</span></div>
+      </div>
+      ${best?`<p class="best">◆ 최고 기록 <b>${best.score}점</b> · ${fmt(best.time)}</p>`:""}
+    </div>
+    <div class="intro-art">${SCENES.gate()}
+      <div class="agent-msg"><span>${a.icon}</span><div><b>${a.name}의 메시지</b>“${a.msg}”</div></div>
+    </div>
+  </section>
+  <div class="intro-foot"><span>대상 · 중학교 1–3학년</span><span>실험안전 · 화재대피 · 교통안전 · 응급처치 · 디지털 안전 · 재난안전</span></div>`;
+}
+function viewHud(){
+  return `<header class="hud">
+    <div class="brand"><div class="ava">${agent().icon}</div><div><small>SAFE CODE</small><strong>잠긴 학교를 탈출하라</strong></div></div>
+    <div class="steps" aria-label="전체 6개 구역 중 ${S.zi+1}번째">${ZONES.map((z,i)=>`<span class="step ${i===S.zi?"on":i<S.zi?"done":""}"><i>${i<S.zi?"✓":i+1}</i><b>${z.short}</b></span>`).join("")}</div>
+    <div class="stats">
+      <span class="stat" aria-label="점수"><i>✦</i><span id="score">${S.score}</span></span>
+      <span class="stat" aria-label="진행 시간"><i>◷</i><span id="time">${fmt(S.time)}</span></span>
+      <button class="icon-btn" data-act="sound" aria-label="효과음 ${cfg.sound?"끄기":"켜기"}">${cfg.sound?"♫":"×"}</button>
+      <button class="icon-btn wide-only" data-act="settings" aria-label="설정 열기">⚙</button>
+      <button class="icon-btn" data-act="teacher" aria-label="교사용 해설 열기">?</button>
+    </div></header>`;
+}
+function viewExplore(){
+  const z=zone(),isCode=z.puzzle.type==="code",all=S.found.length===z.spots.length;
+  return `<section class="mission">
+    <div class="scene-col">
+      <div class="scene-head"><div><span class="kicker">Mission 0${S.zi+1} · ${z.subject}</span><h2>${z.title}</h2></div><p>${z.desc}</p></div>
+      <div class="stage" id="stage">${SCENES[z.id]()}
+        ${z.spots.map(s=>{const f=S.found.includes(s.id);return `<button class="spot ${f?"found":""} ${S.hintId===s.id?"hint":""} ${s.y+s.h>86?"low":""}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%" data-spot="${s.id}" aria-label="${f?esc(s.label)+" 발견 완료":"조사할 수 있는 지점"}" ${f?"tabindex='-1'":""}>${f?`<span>✓</span><b>${esc(s.label)}</b>`:""}</button>`}).join("")}
+      </div>
+      <p class="rotate-note">📱 화면을 가로로 돌리면 장면이 더 크게 보여요.</p><div class="kit"><em>BADGES</em>${ZONES.map((x,i)=>`<span class="${S.badges.includes(i)?"got":""}">${S.badges.includes(i)?x.badge.icon+" "+x.badge.name:"· 잠김"}</span>`).join("")}<button data-act="home">처음으로</button></div>
+    </div>
+    <aside class="panel">
+      <div class="tip"><span>${agent().icon}</span><p><b>${agent().name}</b>“${z.tip}”</p></div>
+      <div class="count"><div><small>${isCode?"단서 수집":"위험 탐지"}</small><strong>${S.found.length}<em> / ${z.spots.length}</em></strong></div><div class="bar"><i style="width:${S.found.length/z.spots.length*100}%"></i></div></div>
+      <div class="found-list">${z.spots.map(s=>{const f=S.found.includes(s.id);return `<div class="item ${f?"on":""}"><span>${f?s.icon:"?"}</span><div><b>${f?esc(s.label):z.unfound}</b>${f?(isCode?`<span class="q">${esc(s.clue)}</span>`:esc(s.lesson)):"장면을 더 자세히 살펴보세요."}</div></div>`}).join("")}</div>
+      ${isCode?`<form class="code-box" id="codeForm"><label for="code">네 자리 안전 코드</label><p class="memo">${z.puzzle.memo}</p>
+        <div class="code-row"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····" ${all?"":"disabled"} aria-describedby="codeHelp"><button class="btn" ${all?"":"disabled"}>해제</button></div>
+        <small id="codeHelp" style="color:var(--muted);display:block;margin-top:8px">${all?"각 단서의 답을 메모 순서대로 입력하세요.":"단서 4개를 모두 찾으면 입력할 수 있어요."}</small></form>`:""}
+      ${all&&!isCode?`<div class="status" role="status">✓ 모두 발견! 확인 퀴즈가 곧 열립니다…</div>`:
+        all?"":`<button class="hint-btn" data-act="hint"><span>◎ 스캔 힌트 <small style="color:var(--muted);font-weight:500">(−2점)</small></span><b>${S.hints}개 남음</b></button>`}
+    </aside></section>`;
+}
+function viewPuzzle(){
+  const z=zone(),p=z.puzzle;let inner="";
+  if(S.stage==="clear"){
+    const last=S.zi===ZONES.length-1;
+    inner=`<div class="clear"><div class="badge">${z.badge.icon}</div><span class="kicker">Mission 0${S.zi+1} Clear</span>
+      <h2 style="margin-top:6px">‘${z.badge.name}’ 획득!</h2><p class="sub">${z.short}에서 꼭 기억할 것</p>
+      <ul>${z.summary.map(x=>`<li>${x}</li>`).join("")}</ul>
+      <button class="btn big ${last?"mint":""}" data-act="next" autofocus>${last?"교문 열고 탈출하기 →":"다음 구역 · "+ZONES[S.zi+1].short+" →"}</button></div>`;
+  }else if(p.type==="ox"||p.type==="mc"){
+    const it=p.items[S.qi];
+    inner=`<div class="card-top"><span class="kicker">${p.label}</span><span>${S.qi+1} / ${p.items.length}</span></div>
+      <div class="qbar"><i style="width:${(S.qi+1)/p.items.length*100}%"></i></div>
+      ${it.s?`<p class="situation">📍 ${esc(it.s)}</p>`:""}<h2>${esc(it.q)}</h2>
+      ${p.type==="ox"?`<p class="sub">맞으면 O, 틀리면 X를 선택하세요.</p><div class="ox">
+        <button class="o" data-ans="O" ${S.locked?"disabled":""}><b>O</b><span>맞다</span></button><button class="x" data-ans="X" ${S.locked?"disabled":""}><b>X</b><span>아니다</span></button></div>`
+      :`<div class="opts">${it.opts.map((o,i)=>`<button data-ans="${i}" class="${S.wrongOpts.includes(i)?"wrong":""} ${S.fb&&S.fb.ok&&i===it.a?"right":""}" ${S.locked||S.wrongOpts.includes(i)?"disabled":""}><i>${i+1}</i><span>${esc(o)}</span></button>`).join("")}</div>`}
+      ${S.fb?`<div class="fb ${S.fb.ok?"good":"bad"}" role="status"><div><b>${S.fb.ok?"정확해요!":"다시 생각해 봐요"}</b>${esc(S.fb.text)}</div></div>
+        ${S.fb.ok?`<div style="text-align:right;margin-top:14px"><button class="btn" data-act="qnext" autofocus>${S.qi===p.items.length-1?"완료 →":"다음 문제 →"}</button></div>`:""}`:""}`;
+  }else if(p.type==="seq"){
+    const done=S.seq.length===p.steps.length;
+    inner=`<div class="card-top"><span class="kicker">${p.label}</span><span>${S.seq.length} / ${p.steps.length}</span></div>
+      <div class="qbar"><i style="width:${S.seq.length/p.steps.length*100}%"></i></div>
+      <h2>${p.q}</h2><p class="sub">${p.sub}</p>
+      <div class="seq-slots" aria-label="선택한 순서">${p.steps.map((_,i)=>{const s=p.steps[S.seq[i]];return `<span class="${s?"fill":""}">${i+1}. ${s?s.short:"선택 대기"}</span>`}).join("")}</div>
+      <div class="seq-cards">${S.seqOrder.map(i=>{const s=p.steps[i],u=S.seq.includes(i);return `<button data-step="${i}" class="${u?"used":""}" ${u||done?"disabled":""}><span>${s.icon}</span>${esc(s.text)}</button>`}).join("")}</div>
+      ${done?`<div class="fb good" role="status"><div><b>완벽한 순서예요!</b>${esc(p.ex)}</div></div><div style="text-align:right;margin-top:14px"><button class="btn" data-act="qnext" autofocus>완료 →</button></div>`:""}`;
+  }
+  return `<section class="quiz"><div class="bg">${SCENES[z.id]()}</div><div class="card">${inner}</div></section>`;
+}
+function rank(){const r=S.score/MAX;return r>=.9?"S":r>=.75?"A":r>=.6?"B":"C"}
+function viewFinal(){
+  return `<section class="final">
+    <span class="kicker">Mission Complete · 교문 잠금 해제</span>
+    <h1>여섯 구역의 위험을 모두 해결하고<br><em>학교를 탈출했습니다!</em></h1>
+    <p style="color:#c9d2ee;max-width:44em">위험을 발견하고, 이유를 판단하고, 올바른 순서로 행동했습니다. 오늘 푼 문제는 게임이 아니라 실제 상황에서 나와 친구를 지키는 방법입니다.</p>
+    <div class="result-grid">
+      <div><small>최종 점수</small><b>${S.score}</b> <span style="color:var(--muted)">/ ${MAX}</span></div>
+      <div><small>탈출 시간</small><b>${fmt(S.time)}</b></div>
+      <div><small>안전 등급</small><b style="color:var(--amber)">${rank()}</b></div>
+      <div><small>힌트 · 오답</small><b>${S.hintsUsed} · ${S.wrong}</b></div>
+    </div>
+    <div class="badges" aria-label="획득한 배지 6개">${ZONES.map(z=>`<div><span>${z.badge.icon}</span><b>${z.badge.name}</b><small>${z.subject}</small></div>`).join("")}</div>
+    <details class="review"><summary>배운 내용 한눈에 정리</summary>${ZONES.map(z=>`<h3>${z.short} · ${z.subject}</h3><ul>${z.summary.map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}</details>
+    <div class="final-actions"><button class="btn big" data-act="cert">이수증 발급받기</button><button class="btn big ghost" data-act="retry">다시 도전하기</button></div>
+    <p style="color:var(--muted);font-size:12.5px;margin-top:26px">이 게임은 안전 판단을 연습하는 교육용 시뮬레이션입니다. 실제 상황에서는 선생님과 119·112의 안내를 우선합니다.</p>
+  </section>`;
+}
+
+/* ---------- 진행 로직 ---------- */
+function startGame(){S=fresh();S.screen="play";render();startTimer();beep("click");toast("미션 1 · 과학실","실험대와 선반에서 위험요소 5개를 찾으세요. 의심되는 곳을 직접 누르면 됩니다.","info")}
+function enterZone(i){S.zi=i;S.stage="explore";S.found=[];S.hintId=null;S.qi=0;S.fb=null;S.locked=false;S.wrongOpts=[];S.seq=[];S.codeFails=0;render();
+  const z=zone();toast(`미션 ${i+1} · ${z.short}`,z.desc.replace(/<[^>]+>/g,""),"info",3200)}
+function findSpot(id){
+  const z=zone(),s=z.spots.find(x=>x.id===id);if(!s||S.found.includes(id))return;
+  S.found.push(id);if(S.hintId===id)S.hintId=null;
+  const isCode=z.puzzle.type==="code";add(isCode?PTS.clue:PTS.spot);beep("good");render();
+  toast(`${s.icon} ${s.label} 발견!`,isCode?"오른쪽 목록에서 단서 질문을 확인하세요. "+s.lesson:s.lesson,"good",5200);
+  if(S.found.length===z.spots.length&&!isCode){const zi=S.zi;setTimeout(()=>{if(S.screen==="play"&&S.zi===zi&&S.stage==="explore")openPuzzle()},1900)}
+}
+function openPuzzle(){const p=zone().puzzle;S.stage="puzzle";S.qi=0;S.fb=null;S.locked=false;S.wrongOpts=[];S.seq=[];
+  if(p.type==="seq"){do{S.seqOrder=p.steps.map((_,i)=>i).sort(()=>Math.random()-.5)}while(S.seqOrder.every((v,i)=>v===i))}
+  $("#toast").innerHTML="";render();beep("click")}
+function useHint(){
+  const z=zone();if(S.hints<=0){beep("bad");toast("힌트를 모두 사용했어요","장면 속 물건과 글씨를 하나씩 천천히 살펴보세요.","warn");return}
+  const s=z.spots.find(x=>!S.found.includes(x.id));if(!s)return;
+  S.hints--;S.hintsUsed++;S.hintId=s.id;add(PTS.hint);beep("click");render();
+  toast("스캔 힌트 사용","의심 구역 한 곳이 잠시 표시됩니다. (−2점)","info",2600);
+  const zi=S.zi;setTimeout(()=>{if(S.hintId===s.id&&S.zi===zi){S.hintId=null;const el=document.querySelector(".spot.hint");if(el)el.classList.remove("hint")}},4500);
+}
+function answer(v){
+  const p=zone().puzzle,it=p.items[S.qi];if(S.locked)return;
+  const ok=p.type==="ox"?v===it.a:Number(v)===it.a;
+  if(ok){S.locked=true;S.fb={ok:true,text:it.ex};add(PTS.quiz);beep("good")}
+  else{S.wrong++;add(PTS.wrong);beep("bad");
+    if(p.type==="mc"){S.wrongOpts.push(Number(v));S.fb={ok:false,text:"이 선택이 왜 위험할 수 있는지 생각해 보고, 다른 보기를 골라 보세요. (−2점)"}}
+    else S.fb={ok:false,text:"문장을 다시 읽고 반대로 생각해 보세요. (−2점)"}}
+  render();
+}
+function quizNext(){
+  const p=zone().puzzle;
+  if((p.type==="ox"||p.type==="mc")&&S.qi<p.items.length-1){S.qi++;S.fb=null;S.locked=false;S.wrongOpts=[];render();beep("click");return}
+  clearZone();
+}
+function pickStep(i){
+  const p=zone().puzzle;if(S.seq.includes(i))return;
+  if(i!==S.seq.length){S.wrong++;add(PTS.wrong);beep("bad");S.seq=[];render();toast("순서를 다시 생각해 봐요","지금 이 행동보다 먼저 해야 할 일이 있어요. 처음부터 다시 선택하세요. (−2점)","warn");return}
+  S.seq.push(i);if(S.seq.length===p.steps.length){add(PTS.seq);beep("win")}else beep("click");render();
+}
+function submitCode(v){
+  const z=zone();
+  if(v===CODE){add(PTS.code);beep("win");clearZone();return}
+  S.codeFails++;S.wrong++;add(PTS.wrong);beep("bad");
+  let msg="각 단서의 답을 다시 확인하고, 메모의 순서(땅 → 불 → 심장 → 마음)대로 입력하세요. (−2점)";
+  if(S.codeFails>=2&&v.length===4){const okPos=[...v].map((c,i)=>c===CODE[i]?`${i+1}번째`:null).filter(Boolean);msg=(okPos.length?`${okPos.join(", ")} 숫자는 맞아요. `:"아직 맞은 자리가 없어요. ")+"나머지 단서를 다시 풀어 보세요. (−2점)"}
+  toast("코드가 맞지 않아요",msg,"bad",5200);const el=$("#code");if(el){el.value="";el.focus()}
+}
+function clearZone(){if(!S.badges.includes(S.zi))S.badges.push(S.zi);S.stage="clear";$("#toast").innerHTML="";render();beep("win")}
+function nextZone(){
+  if(S.zi<ZONES.length-1){enterZone(S.zi+1);return}
+  stopTimer();S.date=new Intl.DateTimeFormat("ko-KR",{year:"numeric",month:"long",day:"numeric"}).format(new Date());
+  const b=store.get("safecode-best",null);if(!b||S.score>b.score||(S.score===b.score&&S.time<b.time))store.set("safecode-best",{score:S.score,time:S.time});
+  S.screen="final";render();beep("win");
+}
+
+/* ---------- 모달 ---------- */
+function closeModal(){$("#modal").innerHTML=""}
+function modal(html){$("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div>${html}</div></div>`;const b=$("#modal button");if(b)b.focus()}
+function openSettings(){
+  modal(`<button class="chip-btn close" data-act="close">닫기</button><h2>플레이 설정</h2><p>난이도는 다음 게임을 시작할 때부터 적용됩니다.</p>
+   <div class="row"><div><b>난이도</b><small>${MODES[cfg.mode].desc}</small></div><div class="seg">${Object.entries(MODES).map(([k,m])=>`<button data-act="mode" data-id="${k}" aria-pressed="${cfg.mode===k}">${m.label}</button>`).join("")}</div></div>
+   <div class="row"><div><b>효과음</b><small>발견·정답·오답 효과음을 재생합니다.</small></div><div class="seg"><button data-act="sound" aria-pressed="${cfg.sound}">${cfg.sound?"켜짐":"꺼짐"}</button></div></div>`);
+}
+function openTeacher(){
+  modal(`<button class="chip-btn close" data-act="close">닫기</button><h2>교사용 진행 · 해설</h2>
+   <p>중학교 1–3학년이 약 20분 동안 실험안전, 화재 대피, 교통안전, 응급처치, 디지털 안전, 재난안전을 스스로 판단해 보도록 구성했습니다. 1인 1기기 또는 모둠(2–3명) 토의형으로 진행할 수 있습니다. 만점은 ${MAX}점입니다.</p>
+   ${ZONES.map((z,i)=>{const p=z.puzzle;let ans="";
+     if(p.type==="ox")ans="OX 정답 : "+p.items.map(x=>x.a).join(" · ");
+     else if(p.type==="mc")ans="선택형 정답 : "+p.items.map(x=>(x.a+1)+"번").join(" · ");
+     else if(p.type==="seq")ans="순서 : "+p.steps.map(x=>x.short).join(" → ");
+     else ans=`암호 : ${z.spots.filter(s=>p.order.includes(s.id)).sort((a,b)=>p.order.indexOf(a.id)-p.order.indexOf(b.id)).map(s=>s.key+" "+s.digit).join(" → ")} = <b>${CODE}</b>`;
+     return `<h3>미션 ${i+1} · ${z.short} (${z.subject})</h3><ul><li>찾을 것 : ${z.spots.map(s=>s.label).join(", ")}</li><li>${ans}</li><li>토의 질문 : ${["우리 학교 과학실에서 가장 먼저 고쳐야 할 습관은 무엇일까?","우리 교실에서 가장 가까운 소화기와 비상구는 어디에 있을까?","‘잠깐이니까 괜찮아’라고 생각했던 등하굣길 경험이 있다면?","우리 학교 AED는 어디에 있고, 쓰러진 사람을 보면 누구에게 무엇을 부탁할까?","단체방에서 누군가 놀림당할 때 ‘방관자’가 할 수 있는 행동은?","지진·화재 때 우리 반의 대피 경로와 집결 장소는 어디일까?"][i]}</li></ul>`}).join("")}
+   <h3>유의 사항</h3><p>실제 상황에서는 학교의 대피 계획과 교직원·119 안내를 우선합니다. 법령·신고 번호 등은 수업 전에 최신 내용을 확인해 주세요. (전동킥보드 : 만 16세 이상·원동기장치자전거 면허 이상, 신고 : 화재·구급 119, 학교폭력 117, 범죄 112, 스미싱 118, 도박 문제 1336)</p>
+   <h3>참고 기준</h3><p>교육부 학교안전교육 7대 표준안 · 소방청 소화기 사용법 및 화재 대피 요령 · 대한심폐소생협회 일반인 심폐소생술 · 도로교통법(개인형 이동장치) · 행정안전부 국민재난안전포털 지진 행동 요령</p>
+   <p style="margin-top:12px;font-size:12.5px;color:var(--muted)">게임 구성은 kimju.zip 님의 초등학생용 ‘학교 안전 탈출작전’을 참고했으며, 내용·그림·코드는 중학생용으로 새로 제작했습니다.</p>`);
+}
+function openCert(){
+  modal(`<button class="chip-btn close" data-act="close">닫기</button><h2>학교 안전교육 이수증</h2>
+   <label for="certName" style="font-size:13px;color:var(--muted)">이수증에 표시할 이름 (학번·이름)</label>
+   <input class="cert-name" id="certName" maxlength="16" placeholder="예) 20315 김민준" autocomplete="off">
+   <canvas class="cert-prev" id="certCanvas" width="1600" height="1131" aria-label="이수증 미리보기"></canvas>
+   <button class="btn" data-act="savecert">PNG 이미지로 저장</button>`);
+  drawCert();$("#certName").addEventListener("input",drawCert);
+}
+function drawCert(){
+  const c=$("#certCanvas");if(!c)return;const x=c.getContext("2d"),name=($("#certName").value||"").trim()||"안전 요원";
+  const F=(w,s)=>`${w} ${s}px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+  x.fillStyle="#fbfaf5";x.fillRect(0,0,1600,1131);
+  x.fillStyle="#101733";x.fillRect(0,0,1600,150);x.fillStyle="#ffb547";x.fillRect(0,150,1600,8);
+  x.strokeStyle="#101733";x.lineWidth=4;x.strokeRect(40,40,1520,1051);
+  x.textAlign="left";x.fillStyle="#ffb547";x.font=F(800,24);x.fillText("SAFE CODE · SCHOOL SAFETY ESCAPE",90,102);
+  x.textAlign="right";x.fillStyle="#cfd6ee";x.font=F(600,22);x.fillText(`No. SC-${String(S.score).padStart(3,"0")}-${String(S.time).padStart(4,"0")}`,1510,102);
+  x.textAlign="center";x.fillStyle="#101733";x.font=F(900,64);x.fillText("학교 안전교육 이수증",800,270);
+  x.fillStyle="#5b6482";x.font=F(600,24);x.fillText("중학생 편 · 세이프 코드 : 잠긴 학교를 탈출하라",800,318);
+  x.fillStyle="#101733";x.font=F(800,76);x.fillText(name,800,450);
+  const w=x.measureText(name).width;x.strokeStyle="#ffb547";x.lineWidth=6;x.beginPath();x.moveTo(800-w/2-30,476);x.lineTo(800+w/2+30,476);x.stroke();
+  x.fillStyle="#3c4566";x.font=F(500,27);
+  x.fillText("위 학생은 과학실·복도·통학로·체육관·컴퓨터실·안전 관제실의 여섯 가지 안전 미션을",800,556);
+  x.fillText("스스로 판단하고 해결하였기에 이 증서를 수여합니다.",800,598);
+  ZONES.forEach((z,i)=>{const bx=110+i*235;x.fillStyle="#fff";x.strokeStyle="#d9dcea";x.lineWidth=2;x.beginPath();x.roundRect(bx,660,205,150,18);x.fill();x.stroke();
+    x.font=F(400,46);x.fillStyle="#101733";x.fillText(z.badge.icon,bx+102,722);x.font=F(800,21);x.fillText(z.subject,bx+102,762);x.font=F(500,16);x.fillStyle="#6b7392";x.fillText(z.badge.name,bx+102,790)});
+  x.strokeStyle="#d9dcea";x.beginPath();x.moveTo(110,870);x.lineTo(1490,870);x.stroke();
+  const col=(lx,al,t,v)=>{x.textAlign=al;x.fillStyle="#7a829f";x.font=F(600,19);x.fillText(t,lx,930);x.fillStyle="#101733";x.font=F(800,28);x.fillText(v,lx,972)};
+  col(110,"left","이수일",S.date);col(800,"center","최종 기록",`${S.score} / ${MAX}점 · ${fmt(S.time)} · ${rank()}등급`);col(1490,"right","함께한 요원",`${agent().name} (${agent().role})`);
+  x.textAlign="center";x.fillStyle="#9aa1b9";x.font=F(500,17);x.fillText("실험안전 · 화재대피 · 교통안전 · 응급처치 · 디지털 안전 · 재난안전 교육 이수 확인",800,1050);
+}
+function saveCert(){
+  const c=$("#certCanvas");if(!c)return;const name=(($("#certName").value||"").trim()||"안전요원").replace(/[\\/:*?"<>|]/g,"-");
+  c.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=`학교-안전교육-이수증-${name}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("저장 완료","이수증 이미지를 저장했습니다.","good",2400)},"image/png");
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act],[data-spot],[data-ans],[data-step]");
+  if(!t){
+    const st=e.target.closest("#stage");
+    if(st&&S.screen==="play"&&S.stage==="explore"&&S.found.length<zone().spots.length){
+      const r=st.getBoundingClientRect(),m=document.createElement("i");m.className="miss";m.style.left=(e.clientX-r.left)+"px";m.style.top=(e.clientY-r.top)+"px";st.appendChild(m);setTimeout(()=>m.remove(),650);
+      if(MODES[cfg.mode].miss){add(PTS.miss);}
+    }
+    if(e.target.classList.contains("modal"))closeModal();
+    return;
+  }
+  if(t.dataset.spot){findSpot(t.dataset.spot);return}
+  if(t.dataset.ans!==undefined){answer(t.dataset.ans);return}
+  if(t.dataset.step!==undefined){pickStep(Number(t.dataset.step));return}
+  const a=t.dataset.act;
+  if(a==="start"||a==="retry"){closeModal();startGame()}
+  else if(a==="agent"){cfg.agent=t.dataset.id;saveCfg();beep("click");render()}
+  else if(a==="hint")useHint();
+  else if(a==="qnext")quizNext();
+  else if(a==="next")nextZone();
+  else if(a==="home"){if(confirm("진행 중인 미션을 끝내고 처음 화면으로 돌아갈까요?")){stopTimer();S=fresh();render()}}
+  else if(a==="sound"){cfg.sound=!cfg.sound;saveCfg();beep("click");if($("#modal").innerHTML)openSettings();if(S.screen==="play"){const b=document.querySelector('.hud [data-act="sound"]');if(b)b.textContent=cfg.sound?"♫":"×"}}
+  else if(a==="mode"){cfg.mode=t.dataset.id;saveCfg();if(S.screen==="intro")S.hints=MODES[cfg.mode].hints;openSettings()}
+  else if(a==="settings")openSettings();
+  else if(a==="teacher")openTeacher();
+  else if(a==="cert")openCert();
+  else if(a==="savecert")saveCert();
+  else if(a==="close")closeModal();
+});
+document.addEventListener("submit",e=>{if(e.target.id==="codeForm"){e.preventDefault();const v=$("#code").value.replace(/\D/g,"");if(v.length<4){toast("네 자리를 입력하세요","단서 4개의 답을 메모 순서대로 입력합니다.","warn",2400);return}submitCode(v)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+S=fresh();render();
+</script>
+</body>
+</html>
